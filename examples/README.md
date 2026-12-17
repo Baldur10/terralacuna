@@ -1,0 +1,3 @@
+# Synthetic acceptance seeds
+
+The 27 combinations assume 255 is nodata, no independent outside-footprint proof, compatible grids and union semantics. null means unresolved. The scientific assumptions require verification against each source version. QA must independently derive expected outcomes. Add outside-coverage, unexpected-value, overlap and geometry tests. The corridor is imaginary and carries no geographic coordinates.

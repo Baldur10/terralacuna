@@ -1,0 +1,25 @@
+{
+  "synthetic": true,
+  "unit": "m",
+  "anchor": "test.corridor",
+  "length": 100,
+  "cells": [
+    "mapped_flood",
+    "excluded",
+    "excluded",
+    "no_mapped_water",
+    "unresolved"
+  ],
+  "lengthPerCell": 20,
+  "expected": {
+    "mapped_flood": 20,
+    "excluded": 40,
+    "no_mapped_water": 20,
+    "unresolved": 20
+  },
+  "trade": {
+    "path": null,
+    "status": "unassigned"
+  },
+  "expectedClosure": null
+}
