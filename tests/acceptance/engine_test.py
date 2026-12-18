@@ -22,6 +22,8 @@ class Contracts(unittest.TestCase):
         install(reg,ex['cells'])
         with self.assertRaises(ValueError): reg.install(layer('trade','network'),None)
         with self.assertRaises(ValueError): reg.install(dict(layer('rare','survey'),sensitivity='private'),None)
+        reg.install(dict(layer('counts','raster'),sensitivity='derived-counts'),None)
+        self.assertEqual(reg.modules['counts'][0]['sensitivity'],'derived-counts')
         for key,target in [('check','mask'),('effort','birds'),('exposure','trade')]:
             batch=join(reg,key,'flood',target,'demo')
             self.assertEqual(sum(r['type']=='Edge' for r in batch),5)
