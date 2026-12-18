@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TerraLacuna · Beki Observatory</title>
+<link rel="stylesheet" href="shell/tokens.css"><link rel="stylesheet" href="atlas.css">
+<body>
+<a class="skip" href="#inspect">Skip to evidence</a>
+<header><strong><i></i>TerraLacuna</strong><nav aria-label="Utilities">
+<button id="method">Methods</button><button id="mode">Dark</button><button id="solid" aria-pressed="false">Opaque</button><button id="export">Export</button></nav></header>
+<main>
+<div class="intro"><div><h1>Observation-state viewer for satellite data · Case 01: Beki Basin</h1>
+<p>Beki-area rectangle, not a basin boundary</p></div><strong class="badge">Synthetic example · No field validation</strong></div>
+<div id="failure" role="alert">Loading synthetic observations… If unavailable, <a href="index.html">retry</a> or read the <a href="guide.html">text guide</a>.</div>
+<section id="workspace" hidden>
+<aside><h2>Field controls</h2><button id="tools" aria-expanded="false">Layers &amp; links</button>
+<label>Pass · UTC<select id="date"><option value="0">29 Jun 2024</option><option value="1">04 Jul 2024</option></select></label>
+<h3>Layers</h3><label><input id="mask" type="checkbox" checked> Exclusions</label>
+<label><input id="water" type="checkbox" checked> Water only</label>
+<p id="warning"></p>
+<h3>Connection</h3><select id="relation" aria-label="Connection"><option value="check">Flood × exclusion</option><option value="effort">Survey effort</option><option value="exposure">Trade corridor</option></select>
+<p id="connection"></p><button id="detail">View links</button>
+<div class="zoom"><button id="minus" aria-label="Zoom out">−</button><output id="level">1×</output><button id="plus" aria-label="Zoom in">+</button></div>
+<button id="reset">Reset view</button></aside>
+<div class="maps">
+<div class="mobile"><button id="tabA">A · Flood</button><button id="tabB">B · Evidence</button></div>
+<a id="pin" href="#inspect"></a><div class="pair">
+<figure id="figA"><figcaption><b>A</b> Flood codes</figcaption><canvas id="mapA" tabindex="0" aria-label="Flood codes. Select a cell using arrow keys." aria-describedby="hint"></canvas>
+<div class="scale">100 m <span>↑ N</span></div><div class="key"><span>F Flood</span><span>0 Flood code 0</span><span>○ Missing</span></div></figure>
+<figure id="figB"><figcaption><b>B</b> Observation states</figcaption><canvas id="mapB" tabindex="0" aria-label="Observation states. Select a cell using arrow keys." aria-describedby="hint"></canvas>
+<div class="scale">100 m <span>↑ N</span></div><div class="key"><span>F Flood</span><span>W Water only</span><span>X Excluded</span><span>0 No mapped water</span><span>○ Outside</span><span>? Unknown</span><span>! Conflict</span></div></figure></div>
+<p id="hint">Select a cell or use arrow keys. Local grid · north up · 20 m cells.</p>
+<div class="summary"><div><small>Excluded among flood zeros</small><strong id="ratio"></strong></div><div><small>Unresolved cells</small><strong id="unknown"></strong></div></div>
+</div>
+<article id="inspect" tabindex="-1"><h2>Cell evidence</h2>
+<form><label>Row<input id="row" type="number" min="1" max="44" required></label><label>Column<input id="col" type="number" min="1" max="36" required></label><button>Find</button></form>
+<div id="evidence" aria-live="polite"></div>
+<button id="gaps">Next gap →</button><button id="records">Records</button></article>
+</section>
+<footer>Synthetic grid v1.0.0 · MIT · Generated observations · No flood advice · <a href="guide.html">Text guide</a> · v0.1</footer>
+</main>
+<dialog aria-labelledby="title"><form method="dialog"><h2 id="title"></h2><button>Close</button></form><div id="body"></div></dialog>
+<script src="data.js"></script><script src="atlas.js"></script></body></html>
