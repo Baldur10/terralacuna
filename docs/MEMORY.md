@@ -31,3 +31,7 @@ D06 • Programme boundary. Applicant owns application language and disclosure. 
 ## Change log format
 
 Date UTC | author | decision ID | source or user instruction | options and rationale | impact on outcomes and tests | reverses | next review. Append after significant findings and at each release. Distinguish verified, inference, proposed and unknown. Keep participant data out. Never silently convert a hypothesis into a result.
+
+## v0.1 · A5 handoff
+
+Rahil approved the field atlas direction for an isolated prototype. Astra returns orchestration to Grok. Preserve four knowledge categories. Synthetic local Canvas replaces the proposed map library for this bounded example to avoid external tiles and invented geography. Revisit projection and renderer for real coverage. See GROK-HANDOFF.md for evidence and open gates.

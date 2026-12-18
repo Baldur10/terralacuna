@@ -1,3 +1,5 @@
+**v0.1 synthetic prototype** · Open apps/web/index.html locally. Read [current handoff](docs/GROK-HANDOFF.md). The overlay description below is historical.
+
 # TerraLacuna design handoff v1.0
 
 Read [design](docs/DESIGN.md), [persistent outcomes](docs/MEMORY.md), [current evidence](docs/STATUS.md), [fleet instructions](AGENTS.md) and [dispatch](ROADMAP.md). [Contribution rules](CONTRIBUTING.md) apply across components.

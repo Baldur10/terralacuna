@@ -18,3 +18,7 @@ Make limits of observation legible and contestable. Preserve the Beki evidence, 
 ## Work receipt
 
 Follow CONTRIBUTING.md. Return task, base revision, contract version, files touched, exact commands and results, failed or skipped checks, screenshot or machine-readable evidence, unresolved risks, rollback, next owner. Coordinator updates docs/STATUS.md from receipts and routes decisions to Pochita. A passing fixture proves only the fixture. A blocked release may still yield a private, labelled review artifact.
+
+## A5 ownership
+
+The temporary Astra assignment has ended. Grok Bot coordinates integration again. Read docs/GROK-HANDOFF.md before dispatch. Use contract 1.0.0 for synthetic work only. No self-approval.

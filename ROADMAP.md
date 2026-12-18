@@ -44,3 +44,7 @@ These quarters are planning assumptions. Reconcile them with host priorities and
 ## Future component template
 
 Allocate a new ID and directory. Record owner, dependencies, outcome IDs, allowed files, upstream and downstream contract, failure behavior, privacy risks, positive and negative fixtures, acceptance tests and evidence receipt in its AGENTS.md. Add a dispatch row and recheck the dependency graph before assignment.
+
+## A5 dispatch override
+
+Use docs/GROK-HANDOFF.md for current sequencing. Start with independent S0 review and Beki evidence clearance. The original matrix remains the target. Synthetic implementation is partial evidence only.
