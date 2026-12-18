@@ -1,0 +1,9 @@
+{
+  "id": "gfm",
+  "version": "1.0.0",
+  "contract": "1.0.0",
+  "kind": "adapter",
+  "capabilities": ["categorical-raster", "archival-counts"],
+  "needs": [],
+  "access": "derived-counts"
+}

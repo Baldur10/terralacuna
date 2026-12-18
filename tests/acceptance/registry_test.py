@@ -118,8 +118,7 @@ class Discovery(unittest.TestCase):
         import adapters.gfm.adapter as again
         self.assertIs(again.open_case, before)
         live = Registry.discover("adapters")
-        self.assertNotIn("gfm", live.active_adapters())
-        self.assertNotIn("gfm", live.quarantined)
+        self.assertEqual(set(live.active_adapters()), {"gfm", "fixture-transect"})
         self.assertNotIn("surveys", live.quarantined)
         self.assertNotIn("transport", live.quarantined)
         missing = Registry.discover("adapters/does-not-exist")
@@ -379,3 +378,92 @@ class Adapter:
         self.assertTrue(atlas["synthetic"])
         self.assertFalse(atlas["beki"]["synthetic"])
         self.assertIs(atlas["beki"]["scientificClearance"], False)
+        self.assertEqual(set(atlas["adapters"]), {"gfm", "fixture-transect"})
+
+    def test_camel_case_clearance_and_system_exit_stay_quarantined(self):
+        exiting = '''
+import sys
+class Adapter:
+    def open(self, config):
+        sys.exit("open")
+    def records(self, report):
+        return []
+    def read_anchors(self, layer_id, report):
+        return ()
+    def public_view(self, report):
+        return {"scientificClearance": False}
+'''
+        exit_records = '''
+import sys
+class Adapter:
+    def open(self, config):
+        return {"scientific_clearance": False, "blockers": [], "digests": {}}
+    def records(self, report):
+        sys.exit("records")
+    def read_anchors(self, layer_id, report):
+        return ()
+    def public_view(self, report):
+        return {"scientificClearance": False}
+'''
+        exit_view = '''
+import sys
+class Adapter:
+    def open(self, config):
+        return {"scientific_clearance": False, "blockers": [], "digests": {}}
+    def records(self, report):
+        return []
+    def read_anchors(self, layer_id, report):
+        return ()
+    def public_view(self, report):
+        sys.exit("view")
+'''
+        camel_report = '''
+class Adapter:
+    def open(self, config):
+        return {"scientific_clearance": False, "scientificClearance": True, "blockers": [], "digests": {}}
+    def records(self, report):
+        return []
+    def read_anchors(self, layer_id, report):
+        return ()
+    def public_view(self, report):
+        return {"scientificClearance": False}
+'''
+        camel_view = '''
+class Adapter:
+    def open(self, config):
+        return {"scientific_clearance": False, "blockers": [], "digests": {}}
+    def records(self, report):
+        return []
+    def read_anchors(self, layer_id, report):
+        return ()
+    def public_view(self, report):
+        return {"scientific_clearance": False, "scientificClearance": True}
+'''
+        with TemporaryDirectory() as tmp:
+            add(tmp, "able", records=[layer_record("able.grid")])
+            add(tmp, "exit-open", exiting)
+            add(tmp, "exit-records", exit_records)
+            add(tmp, "exit-view", exit_view)
+            add(tmp, "camel-report", camel_report)
+            add(tmp, "camel-view", camel_view)
+            add(tmp, "keep", records=[layer_record("keep.grid")])
+            broken = Path(tmp) / "exit-import"
+            broken.mkdir()
+            (broken / "manifest.json").write_text(json.dumps(manifest("exit-import")))
+            (broken / "adapter.py").write_text("import sys\nsys.exit('import')\n")
+            reg = Registry.discover(tmp)
+            self.assertEqual(set(reg.active_adapters()), {"able", "keep"})
+            self.assertEqual(reg.quarantined["exit-import"]["reason"], "import_error")
+            self.assertEqual(reg.quarantined["exit-import"]["detail"], "SystemExit")
+            self.assertEqual(reg.quarantined["exit-open"]["reason"], "open_failed")
+            self.assertEqual(reg.quarantined["exit-open"]["detail"], "SystemExit")
+            self.assertEqual(reg.quarantined["exit-records"]["reason"], "invalid_records")
+            self.assertEqual(reg.quarantined["exit-records"]["detail"], "SystemExit")
+            self.assertEqual(reg.quarantined["exit-view"]["reason"], "public_view")
+            self.assertEqual(reg.quarantined["exit-view"]["detail"], "SystemExit")
+            self.assertEqual(reg.quarantined["camel-report"]["reason"], "open_failed")
+            self.assertEqual(reg.quarantined["camel-report"]["detail"], "scientific_clearance")
+            self.assertEqual(reg.quarantined["camel-view"]["reason"], "public_view")
+            self.assertEqual(reg.quarantined["camel-view"]["detail"], "ValueError")
+            self.assertIn("able.grid", reg.modules)
+            self.assertIn("keep.grid", reg.modules)

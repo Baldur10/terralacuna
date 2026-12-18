@@ -1,11 +1,13 @@
-"""Build a compact symbolic atlas from synthetic inputs only."""
+"""Build a compact symbolic atlas and publish the discovered adapter catalog."""
 import math
 import hashlib
 import json
 from pathlib import Path
 from pipeline.observations.science import classify,audit
-from pipeline.observations.beki import public_counts
-from connections.synthetic import Registry,install,join
+from connections.synthetic import install,join
+from cases.beki.case import NOTICE
+from packages.registry.registry import Registry
+from packages.registry.sanitize import assert_public
 
 W,H=36,44
 raw={'0':[0,0,0,1],'F':[0,1,1,1],'W':[0,0,1,1],'X':[1,0,255,1],
@@ -25,7 +27,79 @@ def grid(t):
         return '0'
     return ''.join(sample(x,y) for y in range(H) for x in range(W))
 
-def make():
+def _unavailable_beki(reason):
+    view={
+        'kind':'unavailable',
+        'synthetic':False,
+        'contract':'1.0.0',
+        'status':'unavailable',
+        'reason':reason,
+        'case':'beki',
+        'notice':NOTICE,
+        'scientificClearance':False,
+        'passes':[],
+        'blockers':[{'id':'adapter','status':'blocked','detail':'The GFM adapter is missing or quarantined.'}],
+        'focus':None,
+        'julyResidual':None,
+        'tags':{
+            'Data':'No archival counts are loaded.',
+            'Interpretation':'A missing adapter is not a dry reading and is not a flood measurement.',
+            'Situated knowledge':'None collected.',
+            'Speculation':'None collected.',
+        },
+    }
+    assert_public(view)
+    return view
+
+def _gfm_reason(found):
+    if 'gfm' in found.active_adapters():
+        return None
+    for entry in found.quarantined.values():
+        path=str(entry.get('path') or '').rstrip('/')
+        if entry.get('id')=='gfm' or path.endswith('/gfm') or path=='gfm':
+            return 'quarantined'
+    return 'adapter_missing'
+
+def _catalog(found):
+    """Active public views plus active and quarantined catalog metadata."""
+    active=found.active_adapters()
+    adapters={}
+    listed=[]
+    for ident in sorted(active):
+        entry=active[ident]
+        view=entry['view']
+        assert_public(view)
+        adapters[ident]=view
+        manifest=entry['manifest']
+        listed.append({
+            'id':ident,
+            'version':manifest['version'],
+            'contract':manifest['contract'],
+            'kind':manifest['kind'],
+            'access':manifest['access'],
+            'capabilities':list(manifest['capabilities']),
+            'needs':list(manifest['needs']),
+            'path':entry['path'],
+            'status':'active',
+        })
+    quarantined=[]
+    for key in sorted(found.quarantined):
+        entry=found.quarantined[key]
+        quarantined.append({
+            'id':entry.get('id') or key,
+            'key':key,
+            'reason':entry['reason'],
+            'path':entry['path'],
+            'status':'unavailable',
+            'gap':entry['gap'],
+        })
+    if 'gfm' in active:
+        beki=active['gfm']['view']
+    else:
+        beki=_unavailable_beki(_gfm_reason(found))
+    return adapters,{'active':listed,'quarantined':quarantined},beki
+
+def make(root='adapters/'):
     classes={}
     for k,args in raw.items():
         state,reason=classify(*args)
@@ -41,9 +115,11 @@ def make():
     edges=[]
     for rule,target in [('check','mask'),('effort','birds'),('exposure','trade')]:
         edges.extend(join(reg,rule,'flood',target,'test'))
+    found=Registry.discover(root)
+    adapters,catalog,beki=_catalog(found)
     return dict(width=W,height=H,classes=classes,passes=passes,edges=edges,
                 version='1.0.0',synthetic=True,origin='Illustrative local grid · MIT',
-                beki=public_counts())
+                beki=beki,adapters=adapters,catalog=catalog)
 
 if __name__=='__main__':
     data=json.dumps(make(),sort_keys=True,separators=(',',':'))

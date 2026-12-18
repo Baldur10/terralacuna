@@ -1,0 +1,9 @@
+{
+  "id": "fixture-transect",
+  "version": "1.0.0",
+  "contract": "1.0.0",
+  "kind": "adapter",
+  "capabilities": ["synthetic-cells", "aligned-anchors"],
+  "needs": [],
+  "access": "public"
+}
