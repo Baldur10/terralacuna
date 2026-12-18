@@ -1,0 +1,22 @@
+:root {
+ color-scheme:light;
+ --paper:#f5f3ee;--ink:#181816;--rule:#d6d1c7;--muted:#565650;--panel:#fffefa;
+ --glass:rgba(255,254,250,.91);--accent:#155846;--focus:#823509;
+ --water:#1b5e8a;--dry:#e8e3d8;--excluded:#c98a2e;--outside:#faf9f6;
+ --survey:#006649;--route:#902957;--conflict:#9b2924;
+ --body:16px/24px Arial,sans-serif;--meta:14px/20px 'IBM Plex Mono',monospace;
+ --title:600 32px/38px Arial,sans-serif;--heading:600 24px/30px Arial,sans-serif;
+ --u:4px;--small:8px;--gap:12px;--pad:16px;--large:24px;--wide:32px;
+ --shadow:0 4px 16px #191b1514,inset 0 1px #ffffff70;
+ --ease:cubic-bezier(.2,.75,.2,1);--press:100ms;--enter:180ms;--exit:130ms;
+ --control:8px;--radius:16px;--blur:16px;
+}
+:root[data-mode=dark] {
+ color-scheme:dark;--paper:#171d1b;--panel:#212a27;--ink:#fbfaf5;--rule:#515b56;
+ --muted:#c0cbc3;--accent:#95e2c0;--focus:#ffc476;--glass:rgba(33,42,39,.93);
+}
+:root[data-solid] {--glass:var(--panel);--blur:0px}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active){
+ :root,:root[data-mode]{--glass:var(--panel);--blur:0px;--rule:currentColor}
+}
+@media(prefers-reduced-motion:reduce){:root{--press:0ms;--enter:0ms;--exit:0ms}}

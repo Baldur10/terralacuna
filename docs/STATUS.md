@@ -1,3 +1,5 @@
+**A5 · synthetic prototype ready for independent review. Release blocked.** Read [handoff and verification ledger](GROK-HANDOFF.md). The design baseline below records the earlier state.
+
 # Current handoff | baseline 1.0
 
 **Stage** Design ready for review. Implementation and release checks pending. All roadmap work starts pending. Do not infer completion from the presence of instructions.

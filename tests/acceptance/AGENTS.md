@@ -17,3 +17,5 @@ Use synthetic inputs until real inputs pass source and rights review. Keep tests
 Never import the classifier into expected-value generation. Record build identity, machine, commands and actual failures. Repeat after each integration.
 
 Applicable evidence T01 T02 T03 T04 T05 T06 T07 T08 T09 T10 T11 T12. Run the relevant cases in docs/DESIGN.md §8. Return exact commands, inputs, observed output, skipped checks and rollback to Grok Bot. A dependency may be mocked for isolated work. Block integration if its contract or evidence is missing. No self-approval.
+
+Run the commands in docs/GROK-HANDOFF.md. Keep independent expectations separate. Browser captures stay in ignored shots/. No safety or comprehension claims from automated tests.

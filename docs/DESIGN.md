@@ -208,3 +208,7 @@ The first release provides a local draft and a labelled fictional example. No un
 - [Earth Engine spatial joins](https://developers.google.com/earth-engine/guides/joins_spatial) and [Foundry left intersection](https://www.palantir.com/docs/foundry/pb-functions-transform/geoIntersectionLeftJoinV1) inform relational design.
 - [Global Fishing Watch](https://globalfishingwatch.org/platform-update/2024-may-data-download-portal-new-dataset-released-featuring-vessel-detections-from-sentinel-1-sar/) illustrates unmatched detections. [Map of Life](https://mol.org/resources/indicators/sii) and [GBIF](https://www.gbif.org/sampling-event-data) inform survey coverage.
 - [Trase](https://trase.earth/insights/biodiversity) and [World Bank](https://blogs.worldbank.org/en/developmenttalk/mobility-and-resilience-global-assessment-flood-impacts-urban-road-networks) distinguish trade evidence and modelled access. These precedents imply no local dataset availability or project affiliation.
+
+### v0.1 reference supplement
+
+See VISUAL.md and GROK-HANDOFF.md. The generated local grid demonstrates the paired inquiry. It does not substitute for a georeferenced Beki analysis or participant evidence.
