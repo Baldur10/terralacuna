@@ -7,7 +7,7 @@ function openPanel(title,html){
   $('body').innerHTML=html
   dialog.showModal()
 }
-if(typeof atlas==='undefined'||atlas.synthetic!==true) throw Error('Missing fixture')
+if(typeof atlas==='undefined'||atlas.synthetic!==true||!atlas.beki||atlas.beki.synthetic!==false) throw Error('Missing fixture')
 const {width:w,height:h,classes}=atlas
 const title={'0':'No mapped water','X':'Excluded','F':'Mapped flood','W':'Water only','?':'Missing input','!':'Contradiction','O':'Outside acquisition'}
 const notes={
@@ -98,7 +98,7 @@ function theme(dark){root.dataset.mode=dark?'dark':'light';$('mode').textContent
 theme(matchMedia('(prefers-color-scheme:dark)').matches)
 on('mode',()=>theme(root.dataset.mode!=='dark'))
 on('solid',()=>{$('solid').setAttribute('aria-pressed',root.toggleAttribute('data-solid'))})
-on('method',()=>openPanel('How to read the pair','<p>A shows flood codes alone. B checks exclusion, flood, water and independent simulated coverage together. Neither is a reproduction of the provider viewer.</p><p>Both dates use fictional local cells. The denominator includes valid flood zeros across the entire grid. The numerator counts those also excluded. This is not a flood error rate.</p><p>Data and Interpretation are shown separately. No Situated knowledge or Speculation has been collected.</p><p>Generated locally · MIT · v1.0.0 · No measured Beki pixels. Native row digest</p><code>'+pass.summary.sha256+'</code>'))
+on('method',()=>openPanel('How to read the pair','<p>A shows flood codes alone. B checks exclusion, flood, water and independent simulated coverage together. Neither is a reproduction of the provider viewer.</p><p>Both dates use fictional local cells. The denominator includes valid flood zeros across the entire grid. The numerator counts those also excluded. This is not a flood error rate.</p><p>Data and Interpretation are shown separately. No Situated knowledge or Speculation has been collected.</p><p>This grid contains no measured Beki pixels. Archival counts from a separate reviewed run are under Beki counts. They are not drawn on these cells.</p><p>Generated locally · MIT · v1.0.0 · Native row digest</p><code>'+pass.summary.sha256+'</code>'))
 function table(headers,rows){return '<table><thead><tr>'+headers.map(v=>'<th scope="col">'+v+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
 on('detail',()=>{
  const rule=$('relation').value
@@ -109,11 +109,47 @@ on('records',()=>openPanel('Native grid · '+pass.date,table(['State','Cells'],O
 function save(name,type,data){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
+const n=v=>Number(v).toLocaleString('en-GB')
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))
+function bekiCsv(){
+ const head=['record','pass','date','orbit','window_cells','in_footprint','not_acquired','observed_water','water_with_flood_code','water_layer_only','observed_dry','unreadable','published_flooded','published_unflooded','excluded_among_unflooded','excluded_nodata','excluded_and_flooded','overlap_exclusion','overlap_flood','overlap_water','empty_slices','reference_vintage','reference_used_in_states','nominal_km2','kind']
+ const lines=[head.join(',')]
+ for(const p of atlas.beki.passes){
+  const empty=p.slices.filter(s=>s.emptyOverlap).length
+  lines.push(['archival-pass',p.id,p.date,p.orbit,p.window,p.inFootprint,p.notAcquired,p.observedWater,p.waterWithFloodCode,p.waterLayerOnly,p.observedDry,p.unreadable,p.publishedFlooded,p.publishedUnflooded,p.excludedAmongUnflooded,p.excludedNodata,p.excludedAndFlooded,p.overlapExclusion,p.overlapFlood,'unrecorded',empty,p.referenceVintage,false,p.nominalKm2,atlas.beki.kind].join(','))
+ }
+ const j=atlas.beki.julyResidual
+ lines.push(['note','july-residual',j.pass,'remainder',j.remainder,'explained',j.explained,'excluded_among_unflooded',j.excludedAmongUnflooded].join(','))
+ return lines.join('\n')
+}
+function paintBeki(id){
+ const b=atlas.beki
+ const p=b.passes.find(q=>q.id===id)||b.passes.find(q=>q.id===b.focus)
+ const opts=b.passes.map(q=>'<option value="'+q.id+'"'+(q.id===p.id?' selected':'')+'>'+esc(q.label)+'</option>').join('')
+ const tags=Object.entries(b.tags).map(([k,v])=>'<div><h3>'+esc(k)+'</h3><p>'+esc(v)+'</p></div>').join('')
+ const caveats=b.caveats.map(c=>'<li>'+esc(c)+'</li>').join('')
+ const slices=p.slices.map(s=>{
+  const lead=s.emptyOverlap
+   ? 'No valid exclusion cells in this clipped window. Empty overlap, not a dry reading. Excluded share unavailable.'
+   : 'Valid '+n(s.valid)+' · excluded '+n(s.excluded)+' · flood code 1 '+n(s.flooded)+' · excluded and nodata '+n(s.excludedNodata)
+  return '<li><code>'+esc(s.item)+'</code> '+esc(s.time)+' — '+lead+'</li>'
+ }).join('')
+ const july=p.id===b.julyResidual.pass?'<p><strong>Unexplained remainder '+n(b.julyResidual.remainder)+'.</strong> '+esc(b.julyResidual.note)+' Excluded among flood zeros remains '+n(b.julyResidual.excludedAmongUnflooded)+' / '+n(b.julyResidual.publishedUnflooded)+'.</p>':''
+ $('title').textContent='Beki archival counts'
+ $('body').innerHTML='<p><strong>Archival derived counts</strong> · separate from the synthetic grid · contract '+esc(b.contract)+' · scientific clearance not granted</p><p>'+esc(b.notice)+'</p><p>Data, Interpretation, Situated knowledge and Speculation stay separate. The last two were not collected.</p><label>Pass<select id="bekiPass">'+opts+'</select></label><h3>'+esc(p.label)+' · '+esc(p.orbit)+'</h3><p>'+esc(p.start)+' to '+esc(p.end)+'</p><p>Window '+n(p.window)+' cells. In footprint '+n(p.inFootprint)+'. Not acquired '+n(p.notAcquired)+'.</p><p>Excluded among published flood zeros <strong>'+n(p.excludedAmongUnflooded)+' / '+n(p.publishedUnflooded)+'</strong> (archived rounded share '+esc(p.excludedShareRounded)+').</p>'+july+'<p>Unreadable '+n(p.unreadable)+' / '+n(p.inFootprint)+' valid exclusion cells. Excluded and flood code 1: '+n(p.excludedAndFlooded)+'. Excluded stored as nodata: '+n(p.excludedNodata)+'.</p><p>Observed water '+n(p.observedWater)+', of which flood code 1 is '+n(p.waterWithFloodCode)+' and water-layer only is '+n(p.waterLayerOnly)+'. Water-layer only is not the reference-mask count.</p><p>Demo label observed dry '+n(p.observedDry)+'. That label can include a missing flood or water code. It does not establish dry ground.</p><p>Reference mask '+esc(p.referenceVintage)+' '+esc(p.referenceVersion)+'. Used in these state counts: no. Ensemble product version: '+esc(p.ensembleProductVersion)+'.</p><p>Overlap conflicts, exclusion '+n(p.overlapExclusion)+', flood '+n(p.overlapFlood)+'. Water-layer overlap was not recorded.</p><p>Nominal 20 m cell area for the excluded-among-unflooded count: '+esc(p.nominalKm2)+' km2. Not a surveyed area.</p>'+july+'<h3>Slices</h3><ul>'+slices+'</ul><h3>Four tags</h3><div class="stack">'+tags+'</div><h3>Limits</h3><ul>'+caveats+'</ul><p><button id="bekiJson" type="button">Archival JSON</button> <button id="bekiCsv" type="button">Archival CSV</button></p>'
+ $('bekiPass').onchange=e=>paintBeki(e.target.value)
+ on('bekiJson',()=>save('beki-archival.json','application/json',JSON.stringify(b,null,2)))
+ on('bekiCsv',()=>save('beki-archival.csv','text/csv',bekiCsv()))
+}
+function openBeki(id){paintBeki(id);if(!dialog.open)dialog.showModal()}
+on('beki',()=>openBeki(atlas.beki.focus))
 on('export',()=>{
- openPanel('Export synthetic evidence','<p>Selected record or full native grid · '+pass.date+' · MIT</p><button id="json">Cell JSON</button> <button id="csv">Grid CSV</button> <button id="print">Print pair</button>')
+ openPanel('Export evidence','<p>Synthetic grid and archival Beki counts are separate files. '+pass.date+' · MIT for the grid.</p><p><button id="json">Cell JSON</button> <button id="csv">Grid CSV</button> <button id="print">Print pair</button></p><p><button id="bekiJson" type="button">Archival JSON</button> <button id="bekiCsv" type="button">Archival CSV</button></p>')
  on('json',()=>save('synthetic-cell.json','application/json',JSON.stringify(selected(),null,2)))
  on('csv',()=>save('synthetic-grid.csv','text/csv','synthetic,date,row,col,E,F,W,coverage,state,reason,metres,version,license\n'+[...pass.cells].map((k,i)=>[true,pass.date,1+Math.floor(i/w),1+i%w,...classes[k].raw,classes[k].state||'unresolved',classes[k].reason,20,atlas.version,'MIT'].join(',')).join('\n')))
  on('print',()=>{dialog.close();window.print()})
+ on('bekiJson',()=>save('beki-archival.json','application/json',JSON.stringify(atlas.beki,null,2)))
+ on('bekiCsv',()=>save('beki-archival.csv','text/csv',bekiCsv()))
 })
 tab(false);render();$('failure').hidden=true;$('workspace').hidden=false
 

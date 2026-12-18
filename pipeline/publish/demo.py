@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 from pipeline.observations.science import classify,audit
+from pipeline.observations.beki import public_counts
 from connections.synthetic import Registry,install,join
 
 W,H=36,44
@@ -41,7 +42,8 @@ def make():
     for rule,target in [('check','mask'),('effort','birds'),('exposure','trade')]:
         edges.extend(join(reg,rule,'flood',target,'test'))
     return dict(width=W,height=H,classes=classes,passes=passes,edges=edges,
-                version='1.0.0',synthetic=True,origin='Illustrative local grid · MIT')
+                version='1.0.0',synthetic=True,origin='Illustrative local grid · MIT',
+                beki=public_counts())
 
 if __name__=='__main__':
     data=json.dumps(make(),sort_keys=True,separators=(',',':'))
