@@ -7,6 +7,7 @@ import hashlib
 import json
 
 from packages.contracts.contracts import FIELDS, check
+from packages.registry.sanitize import assert_public
 from pipeline.observations.science import classify
 from adapters.gfm.adapter import describe, open_case, read_batches
 
@@ -26,7 +27,6 @@ CAVEATS = (
     "Nominal square-cell areas assume 20 m cells. They are not a surveyed area.",
     "Contains modified Copernicus Emergency Management Service information 2022, 2024 and 2025.",
 )
-BANNED = ("latitude", "longitude", "authorization", "password", "https://")
 
 
 def archival_state(e, f, w):
@@ -81,17 +81,8 @@ def public_counts(report=None):
         },
         "caveats": list(CAVEATS),
     }
-    _assert_public(view)
+    assert_public(view)
     return view
-
-
-def _assert_public(view):
-    blob = json.dumps(view, sort_keys=True).lower()
-    for token in BANNED:
-        if token in blob:
-            raise ValueError("public_view_" + token)
-    if ".tif" in blob or "href" in blob:
-        raise ValueError("public_view_asset")
 
 
 def _rec(record_type, key, **fields):
