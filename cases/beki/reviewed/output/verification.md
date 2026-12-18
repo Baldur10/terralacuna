@@ -1,0 +1,38 @@
+# Verification (36/36 checks passed)
+
+- PASS sha256 of cached rasters match manifest (0 mismatches)
+- PASS 2022-09-27_desc: independent recount matches CSV 
+- PASS 2022-09-27_desc: state counts sum to AOI pixels (20275024)
+- PASS 2022-09-27_desc: false-dry share 0.5216
+- PASS 2022-09-27_desc: state_2022-09-27_desc.tif counts match CSV
+- PASS 2024-06-29_asc: independent recount matches CSV 
+- PASS 2024-06-29_asc: state counts sum to AOI pixels (20275024)
+- PASS 2024-06-29_asc: false-dry share 0.5586
+- PASS 2024-06-29_asc: state_2024-06-29_asc.tif counts match CSV
+- PASS 2024-07-04_asc: independent recount matches CSV 
+- PASS 2024-07-04_asc: state counts sum to AOI pixels (20275024)
+- PASS 2024-07-04_asc: false-dry share 0.5557
+- PASS 2024-07-04_asc: state_2024-07-04_asc.tif counts match CSV
+- PASS 2025-06-29_asc: independent recount matches CSV 
+- PASS 2025-06-29_asc: state counts sum to AOI pixels (20275024)
+- PASS 2025-06-29_asc: false-dry share 0.5384
+- PASS 2025-06-29_asc: state_2025-06-29_asc.tif counts match CSV
+- PASS 2025-07-06_asc: independent recount matches CSV 
+- PASS 2025-07-06_asc: state counts sum to AOI pixels (20275024)
+- PASS 2025-07-06_asc: false-dry share 0.5243
+- PASS 2025-07-06_asc: state_2025-07-06_asc.tif counts match CSV
+- PASS 2025-07-08_desc: independent recount matches CSV 
+- PASS 2025-07-08_desc: state counts sum to AOI pixels (20275024)
+- PASS 2025-07-08_desc: false-dry share 0.3502
+- PASS 2025-07-08_desc: state_2025-07-08_desc.tif counts match CSV
+- PASS summary.json matches CSV
+- PASS desk-check row 2022-09-27 -> slice 2022-09-27T23:55:40Z: valid 12,551,638 vs 12,556,340, excluded 4,179,786 vs 4,181,025, excluded share 33.30% vs 33.30% (tolerance 0.1%)
+- PASS desk-check row 2022-09-27 -> slice 2022-09-27T23:55:15Z: valid 7,703,846 vs 7,699,144, excluded 6,342,937 vs 6,338,826, excluded share 82.33% vs 82.33% (tolerance 0.1%)
+- PASS desk-check row 2024-06-29 -> slice 2024-06-29T11:57:16Z: valid 10,552,039 vs 10,555,943, excluded 3,002,487 vs 3,003,447, excluded share 28.45% vs 28.45% (tolerance 0.1%)
+- PASS desk-check row 2024-06-29 -> slice 2024-06-29T11:57:41Z: valid 7,750,618 vs 7,746,193, excluded 6,864,666 vs 6,860,528, excluded share 88.57% vs 88.57% (tolerance 0.1%)
+- PASS desk-check row 2024-07-04 -> slice 2024-07-04T12:05:32Z: valid 13,032,774 vs 13,033,262, excluded 7,070,723 vs 7,069,043, excluded share 54.25% vs 54.24% (tolerance 0.1%)
+- PASS desk-check row 2025-06-29 -> slice 2025-06-29T12:05:24Z: valid 13,018,084 vs 13,018,572, excluded 6,943,991 vs 6,942,603, excluded share 53.34% vs 53.33% (tolerance 0.1%)
+- PASS desk-check row 2025-07-06 -> slice 2025-07-06T11:57:07Z: valid 10,560,704 vs 10,564,611, excluded 2,912,762 vs 2,913,515, excluded share 27.58% vs 27.58% (tolerance 0.1%)
+- PASS desk-check row 2025-07-06 -> slice 2025-07-06T11:57:32Z: valid 7,757,420 vs 7,752,992, excluded 6,664,521 vs 6,660,539, excluded share 85.91% vs 85.91% (tolerance 0.1%)
+- PASS desk-check row 2025-07-08 -> slice 2025-07-08T23:47:15Z: valid 2,799,189 vs 2,799,843, excluded 1,091,187 vs 1,091,094, excluded share 38.98% vs 38.97% (tolerance 0.1%)
+- PASS PNG opens, 1950x1575 px
