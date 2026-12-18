@@ -7,6 +7,7 @@ import csv
 import hashlib
 import json
 import re
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent / "reviewed"
@@ -15,6 +16,7 @@ WINDOW_COLS = 4702
 NODATA = 255
 FOCUS = "2024-06-29_asc"
 VINTAGE = re.compile(r"_(\d{8})T\d{6}_(\d{8})T\d{6}_.*?_(V\d+)")
+SLICE_TIME = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
 LAYERS = ("exclusion", "flood", "obswater", "reference_water")
 NOTICE = (
     "Contains modified Copernicus Emergency Management Service information "
@@ -115,10 +117,37 @@ def _vintage(name):
     }
 
 
-def _nodata(value):
+def layer_nodata(layer):
+    """Missing nodata is a ValueError. A present but unexpected code stays a case error."""
+    if "nodata" not in layer:
+        raise ValueError("missing nodata")
+    value = layer["nodata"]
     if value == NODATA or value == float(NODATA):
         return NODATA
     raise CaseError(f"unexpected nodata {value}")
+
+
+def slice_time(value):
+    if not isinstance(value, str) or SLICE_TIME.fullmatch(value) is None:
+        raise ValueError(f"malformed slice datetime: {value}")
+    try:
+        datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ")
+    except ValueError as exc:
+        raise ValueError(f"malformed slice datetime: {value}") from exc
+    return value
+
+
+def pixel_size(summary):
+    size = summary.get("pixel_size_m")
+    if isinstance(size, bool) or not isinstance(size, (int, float)) or size != 20:
+        raise ValueError(f"invalid pixel_size_m: {size}")
+    return 20
+
+
+def slice_occupancy(valid, excluded):
+    if valid == 0 and excluded > 0:
+        raise ValueError("empty slice reports excluded cells")
+    return valid, excluded
 
 
 def _ints(row, skip):
@@ -152,6 +181,7 @@ def verify():
     }
     states = [_ints(row, text_skip) for row in states]
     slices = [_ints(row, {"pass_id", "item_id", "datetime"}) for row in slices]
+    pixel_size(summary)
 
     _require(list(manifest["passes"]) == [row["pass_id"] for row in states], "pass order mismatch")
     _require(len(states) == 6 and len(slices) == 18, "expected 6 passes and 18 slices")
@@ -185,7 +215,7 @@ def verify():
                 layer = item["layers"][name]
                 digest = layer.get("sha256") or ""
                 _require(len(digest) == 64 and layer.get("file"), f"missing digest on {item['item_id']} {name}")
-                _require(_nodata(layer["nodata"]) == NODATA, "nodata mismatch")
+                _require(layer_nodata(layer) == NODATA, "nodata mismatch")
                 _require(tuple(layer["shape"]) == (WINDOW_ROWS, WINDOW_COLS), "shape mismatch")
                 _require(layer["crs"] == "EPSG:27703" and layer["dtype"] == "uint8", "grid mismatch")
                 _require("transform" not in layer, "unexpected transform in reviewed manifest")
@@ -193,6 +223,9 @@ def verify():
                 if name == "reference_water":
                     vintages.add((layer["file"], digest))
             _require(counts["valid_pixels"] >= 0, "negative valid count")
+            slice_time(item["datetime"])
+            slice_time(counts["datetime"])
+            slice_occupancy(counts["valid_pixels"], counts["excluded"])
             public_slices.append({
                 "item": item["item_id"],
                 "time": item["datetime"],
@@ -208,6 +241,8 @@ def verify():
         filename, digest = next(iter(vintages))
         reference_files.setdefault(filename, digest)
         vintage = _vintage(filename)
+        slice_time(state["first_slice_utc"])
+        slice_time(state["last_slice_utc"])
         _check_pass(state, window)
         orbit = "ascending" if state["pass_id"].endswith("_asc") else "descending"
         _require(state["pass_id"].endswith(("_asc", "_desc")), "unknown orbit")

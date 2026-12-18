@@ -1,5 +1,9 @@
 # Beki observation-state demo (local prototype)
 
+**Archived evidence.** This copy lives at `cases/beki/reviewed`. It is the 17 Dec 2026 desk run, kept for inspection. It is not a scientific clearance. The observatory does not execute these scripts and does not download rasters.
+
+Contains modified Copernicus Emergency Management Service information 2022, 2024 and 2025.
+
 **Status:** local desk prototype, 17 Dec 2026. Not published and not shared with anyone. Nothing in it has been checked against conditions on the ground.
 
 ![Observation states over the Beki box](output/beki_observation_states.png)
@@ -51,7 +55,7 @@ Full numbers: `output/observation_states.csv` (per pass), `output/slice_stats.cs
 
 ## Rerun locally
 ```bash
-cd /workspace/assam-mozilla/beki-demo
+cd cases/beki/reviewed
 ./run.sh            # makes .venv, fetches/caches rasters (skips cached), analyses, verifies
 # or step by step:
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
