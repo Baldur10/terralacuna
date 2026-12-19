@@ -160,7 +160,7 @@ function bekiPassHtml(p){
 function reasonText(reason){
  if(reason==='adapter_missing') return 'The GFM adapter is missing. Archival counts are unavailable.'
  if(reason==='quarantined') return 'The GFM adapter is quarantined. Archival counts are unavailable.'
- return 'Archival counts are unavailable. A missing adapter is not a dry reading.'
+ return 'Archival counts are unavailable. This is not a dry reading.'
 }
 function gapReasonText(reason){
  const labels={
@@ -182,8 +182,7 @@ function gapReasonText(reason){
 }
 function unavailableBeki(b){
  const tags=Object.entries(b.tags||{}).map(([k,v])=>'<div><h3>'+esc(k)+'</h3><p>'+esc(v)+'</p></div>').join('')
- const detail=(b.blockers&&b.blockers[0]&&b.blockers[0].detail)||''
- return '<p><strong>Archival counts unavailable</strong> · scientific clearance not granted</p><p>'+esc(b.notice)+'</p><p>'+esc(reasonText(b.reason))+'</p><p>'+esc(detail)+'</p><h3>Four tags</h3><div class="stack">'+tags+'</div>'
+ return '<p><strong>Archival counts unavailable</strong> · scientific clearance not granted</p><p>'+esc(b.notice)+'</p><p>'+esc(reasonText(b.reason))+'</p><h3>Four tags</h3><div class="stack">'+tags+'</div>'
 }
 function paintBeki(id,keepFocus){
  const b=atlas.beki
@@ -223,7 +222,7 @@ function adapterMeta(row,view){
  const path=row.path||''
  const caps=(row.capabilities||[]).join(', ')||'none listed'
  const clearance=view&&view.scientificClearance===false?'not granted':'not granted'
- return '<dl><dt>Adapter</dt><dd>'+esc(row.id)+'</dd><dt>Status</dt><dd>'+esc(row.status||'active')+'</dd><dt>Access</dt><dd>'+esc(access)+'</dd><dt>Licence</dt><dd>'+esc(licenceOf(view,row))+'</dd><dt>Provenance</dt><dd><code>'+esc(path)+'</code> · contract '+esc(row.contract||atlas.version)+' · version '+esc(row.version||'')+'</dd><dt>Capabilities</dt><dd>'+esc(caps)+'</dd><dt>Scientific clearance</dt><dd>'+esc(clearance)+'</dd></dl>'
+ return '<dl><dt>Adapter</dt><dd>'+esc(row.id)+'</dd><dt>Status</dt><dd>'+esc(row.status||'active')+'</dd><dt>Access</dt><dd>'+esc(access)+'</dd><dt>Licence or notice</dt><dd>'+esc(licenceOf(view,row))+'</dd><dt>Provenance</dt><dd><code>'+esc(path)+'</code> · contract '+esc(row.contract||atlas.version)+' · version '+esc(row.version||'')+'</dd><dt>Capabilities</dt><dd>'+esc(caps)+'</dd><dt>Scientific clearance</dt><dd>'+esc(clearance)+'</dd></dl>'
 }
 function adapterBody(row){
  const view=adapters[row.id]
@@ -255,7 +254,7 @@ function paintCatalog(id,announce){
  if(!tabs||!view) return
  const chosen=rows.find(row=>row.id===id)||rows[0]||null
  currentAdapter=chosen?chosen.id:null
- tabs.innerHTML=rows.map(row=>'<button type="button" role="tab" id="tab-'+esc(row.id)+'" data-adapter="'+esc(row.id)+'" aria-selected="'+(chosen&&row.id===chosen.id?'true':'false')+'" tabindex="'+(chosen&&row.id===chosen.id?'0':'-1')+'">'+esc(row.id)+'</button>').join('')
+ tabs.innerHTML=rows.map(row=>'<button type="button" role="tab" id="tab-'+esc(row.id)+'" data-adapter="'+esc(row.id)+'" aria-controls="adapterView" aria-selected="'+(chosen&&row.id===chosen.id?'true':'false')+'" tabindex="'+(chosen&&row.id===chosen.id?'0':'-1')+'">'+esc(row.id)+'</button>').join('')
  if(!rows.length){
   view.innerHTML='<p>No active adapter is listed. The synthetic maps remain the teaching atlas.</p>'
  }else{
@@ -314,7 +313,7 @@ function restoreHash(){
 }
 on('catalogBtn',()=>{
  paintCatalog(currentAdapter,false)
- openPanel('Adapter catalog','<p>This catalog is the published local discovery result. It is not a live service.</p>'+$('adapterView').innerHTML+($('quarantine').hidden?'':'<h3>Quarantined adapters</h3>'+$('quarantine').innerHTML))
+ openPanel('Adapter catalog','<p>This catalog is the published local discovery result. It is not a live service.</p>'+$('adapterView').innerHTML+($('quarantine').hidden?'':$('quarantine').innerHTML))
 })
 on('export',()=>{
  openPanel('Export evidence','<p>Synthetic grid and archival Beki counts are separate files. '+pass.date+' · MIT for the grid.</p><h3>Synthetic grid</h3><p><button id="json">Cell JSON</button> <button id="csv">Grid CSV</button> <button id="print">Print pair</button></p><h3>Archival Beki counts</h3><p><button id="bekiJson" type="button">Archival JSON</button> <button id="bekiCsv" type="button">Archival CSV</button></p><h3>Catalog</h3><p><button id="catalogJson" type="button">Catalog JSON</button></p>')

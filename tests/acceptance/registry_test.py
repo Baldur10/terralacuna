@@ -539,3 +539,51 @@ class Adapter:
             self.assertEqual(reg.quarantined["nested-view"]["reason"], "public_view")
             self.assertIs(reg.active_adapters()["honest"]["report"]["scientific_clearance"], False)
             self.assertIs(reg.active_adapters()["keep"]["view"]["scientificClearance"], False)
+
+    def test_compact_clearance_keys_and_non_dict_views_are_quarantined(self):
+        compact_report = '''
+class Adapter:
+    def open(self, config):
+        return {"scientific_clearance": False, "ScientificClearance": True, "blockers": [], "digests": {}}
+    def records(self, report):
+        return []
+    def read_anchors(self, layer_id, report):
+        return ()
+    def public_view(self, report):
+        return {"scientificClearance": False}
+'''
+        compact_view = '''
+class Adapter:
+    def open(self, config):
+        return {"scientific_clearance": False, "blockers": [], "digests": {}}
+    def records(self, report):
+        return []
+    def read_anchors(self, layer_id, report):
+        return ()
+    def public_view(self, report):
+        return {"scientificclearance": True}
+'''
+        listed_view = '''
+class Adapter:
+    def open(self, config):
+        return {"scientific_clearance": False, "blockers": [], "digests": {}}
+    def records(self, report):
+        return []
+    def read_anchors(self, layer_id, report):
+        return ()
+    def public_view(self, report):
+        return ["not", "a", "dict"]
+'''
+        with TemporaryDirectory() as tmp:
+            add(tmp, "keep", records=[layer_record("keep.grid")])
+            add(tmp, "compact-report", compact_report)
+            add(tmp, "compact-view", compact_view)
+            add(tmp, "listed-view", listed_view)
+            reg = Registry.discover(tmp)
+            self.assertEqual(set(reg.active_adapters()), {"keep"})
+            self.assertEqual(reg.quarantined["compact-report"]["reason"], "open_failed")
+            self.assertEqual(reg.quarantined["compact-report"]["detail"], "scientific_clearance")
+            self.assertEqual(reg.quarantined["compact-view"]["reason"], "public_view")
+            self.assertEqual(reg.quarantined["listed-view"]["reason"], "public_view")
+            self.assertEqual(reg.quarantined["listed-view"]["detail"], "ValueError")
+            self.assertIs(reg.active_adapters()["keep"]["view"]["scientificClearance"], False)

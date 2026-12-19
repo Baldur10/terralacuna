@@ -24,11 +24,19 @@ def _interrupt(exc):
         raise exc
 
 
+def _is_clearance_key(key):
+    """Match clearance fields after case-folding and dropping separators."""
+    if not isinstance(key, str):
+        return False
+    compact = "".join(ch for ch in key.lower() if ch.isalnum())
+    return compact == "scientificclearance"
+
+
 def _clearance_values(payload):
     """Yield every clearance field, including nested report and view objects."""
     if isinstance(payload, dict):
         for key, value in payload.items():
-            if key in {"scientific_clearance", "scientificClearance"}:
+            if _is_clearance_key(key):
                 yield value
             yield from _clearance_values(value)
     elif isinstance(payload, (list, tuple)):
@@ -196,6 +204,8 @@ class Registry:
             return
         try:
             view = impl.public_view(report)
+            if not isinstance(view, dict):
+                raise ValueError("public_view")
             if _grants_clearance(view):
                 raise ValueError("scientificClearance")
             assert_public(view)

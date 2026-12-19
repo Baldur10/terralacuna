@@ -15,7 +15,7 @@
 
 <h2>Add a local adapter</h2>
 <ol>
-<li>Create <code>adapters/&lt;name&gt;/manifest.json</code> with <code>id</code> equal to the directory name, <code>kind</code> <code>adapter</code>, <code>contract</code> <code>1.0.0</code>, and <code>access</code> <code>public</code>, <code>derived-counts</code>, or <code>disabled</code>.</li>
+<li>Create <code>adapters/&lt;name&gt;/manifest.json</code> with <code>id</code> equal to the directory name, <code>version</code> <code>1.0.0</code>, <code>kind</code> <code>adapter</code>, <code>contract</code> <code>1.0.0</code>, <code>capabilities</code> as a list of strings, <code>needs</code> as a list of adapter ids, and <code>access</code> <code>public</code>, <code>derived-counts</code>, or <code>disabled</code>.</li>
 <li>Add <code>adapters/&lt;name&gt;/adapter.py</code> with <code>open</code>, <code>records</code>, <code>read_anchors</code>, and <code>public_view</code>. <code>open</code> must return <code>scientific_clearance: false</code>. The public view must keep <code>scientificClearance: false</code>.</li>
 <li>Keep artifacts local. A remote artifact root is refused. Discovery reads reviewed local directories only.</li>
 <li>From the repository root, regenerate the bundle: <code>.venv/bin/python -m pipeline.publish.demo</code>.</li>
@@ -34,7 +34,7 @@
 
 <h2>Fictional local draft</h2>
 <p>The review service is disabled. This form keeps a draft in the page only. Nothing is uploaded. A shared device does not keep the draft after reload. Consent is off until you choose it. There is no default public checkbox.</p>
-<form id="draft">
+<form id="draft" tabindex="-1">
 <label>Target revision<input id="target" value="atlas 1.0.0" readonly></label>
 <label>Kind
 <select id="kind">
@@ -64,7 +64,7 @@
 <button type="button" id="appeal" disabled>Appeal</button>
 </p>
 </form>
-<div id="previewOut" hidden></div>
+<div id="previewOut" hidden aria-live="polite"></div>
 <p>Situated knowledge and speculation stay labelled as not collected on the published atlas. A local draft does not become a measurement.</p>
 <p><a href="../index.html">Observatory</a> · <a href="../guide.html">Text guide</a></p>
 </main>

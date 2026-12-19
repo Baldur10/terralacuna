@@ -75,7 +75,7 @@ def _public_adapter_path(path, ident):
         if relative.startswith('..'):
             return 'adapters/'+name
         return relative
-    return text.lstrip('./')
+    return text[2:] if text.startswith("./") else text
 
 def _public_gap(gap, path, ident):
     record=dict(gap)

@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from pipeline.publish.demo import make
+from pipeline.publish.demo import _public_adapter_path, make
 
 NOTICE = "Contains modified Copernicus Emergency Management Service information 2022, 2024 and 2025"
 
@@ -45,6 +45,8 @@ class OfflineCatalog(unittest.TestCase):
             self.assertTrue(path.startswith("adapters/"), path)
         self.assertEqual(atlas["beki"]["notice"], NOTICE)
         self.assertIs(atlas["beki"]["scientificClearance"], False)
+        self.assertEqual(_public_adapter_path("./adapters/gfm", "gfm"), "adapters/gfm")
+        self.assertEqual(_public_adapter_path("...adapters/gfm", "gfm"), "...adapters/gfm")
 
     def test_failed_adapter_leaves_maps_and_the_other_view(self):
         baseline = make()
