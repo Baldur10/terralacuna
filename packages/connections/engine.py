@@ -66,6 +66,14 @@ def join(reg, rule, left, right, run):
     spec, fn, _ = reg.modules[rule]
     a, read_a, _ = reg.modules[left]
     b, read_b, _ = reg.modules[right]
+    # An unread cell grid is unavailable before interval parsing. Archival
+    # layers keep "per-pass" bounds, which are not sensing times.
+    left_pairs, left_reason = _read(read_a)
+    if left_reason:
+        return _unavailable(reg, rule, left, right, run, left_reason)
+    right_pairs, right_reason = _read(read_b)
+    if right_reason:
+        return _unavailable(reg, rule, left, right, run, right_reason)
     def interval(x):
         start, end = [datetime.fromisoformat(x[k]) for k in ('start', 'end')]
         if not start.tzinfo or not end.tzinfo or end < start:
@@ -83,15 +91,7 @@ def join(reg, rule, left, right, run):
                 raise ValueError('conflicting_anchor')
             out[key] = value
         return out
-    left_pairs, left_reason = _read(read_a)
-    if left_reason:
-        return _unavailable(reg, rule, left, right, run, left_reason)
-    target = {} if mismatch else None
-    if target is None:
-        right_pairs, right_reason = _read(read_b)
-        if right_reason:
-            return _unavailable(reg, rule, left, right, run, right_reason)
-        target = index(right_pairs)
+    target = {} if mismatch else index(right_pairs)
     batch = []
     for i, (anchor, value) in enumerate(index(left_pairs).items()):
         # An anchor the other side did not read stays "spatial". That is the

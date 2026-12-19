@@ -116,6 +116,13 @@ function csvField(value){
  return /[",\n]/.test(text)?'"'+text.replaceAll('"','""')+'"':text
 }
 function bekiCsv(){
+ if(atlas.beki.status==='unavailable'){
+  return [
+   ['caveat','Contains modified Copernicus Emergency Management Service information 2022, 2024 and 2025'].map(csvField).join(','),
+   ['caveat','No flood advice follows.'].map(csvField).join(','),
+   ['status','unavailable',atlas.beki.reason,'scientific clearance not granted'].map(csvField).join(',')
+  ].join('\n')
+ }
  const head=['record','pass','date','orbit','window_cells','in_footprint','not_acquired','observed_water','water_with_flood_code','water_layer_only','observed_dry','unreadable','published_flooded','published_unflooded','excluded_among_unflooded','excluded_nodata','excluded_and_flooded','overlap_exclusion','overlap_flood','overlap_water','empty_slices','reference_vintage','reference_used_in_states','nominal_km2','kind']
  const lines=[
   ['caveat','Contains modified Copernicus Emergency Management Service information 2022, 2024 and 2025'].map(csvField).join(','),
@@ -148,8 +155,18 @@ function bekiPassHtml(p){
  const july=p.id===b.julyResidual.pass?'<p><strong>Unexplained remainder '+n(b.julyResidual.remainder)+'.</strong> '+esc(b.julyResidual.note)+' Excluded among flood zeros remains '+n(b.julyResidual.excludedAmongUnflooded)+' / '+n(b.julyResidual.publishedUnflooded)+'.</p>':''
  return '<h3>'+esc(p.label)+' · '+esc(p.orbit)+'</h3><p>'+esc(p.start)+' to '+esc(p.end)+'</p><p>Window '+n(p.window)+' cells. In footprint '+n(p.inFootprint)+'. Not acquired '+n(p.notAcquired)+'.</p><p>Excluded among published flood zeros <strong>'+n(p.excludedAmongUnflooded)+' / '+n(p.publishedUnflooded)+'</strong> (archived rounded share '+esc(p.excludedShareRounded)+').</p>'+july+'<p>Unreadable '+n(p.unreadable)+' / '+n(p.inFootprint)+' valid exclusion cells. Excluded and flood code 1: '+n(p.excludedAndFlooded)+'. Excluded stored as nodata: '+n(p.excludedNodata)+'.</p><p>Observed water '+n(p.observedWater)+', of which flood code 1 is '+n(p.waterWithFloodCode)+' and water-layer only is '+n(p.waterLayerOnly)+'. Water-layer only is not the reference-mask count.</p><p>Demo label observed dry '+n(p.observedDry)+'. That label can include a missing flood or water code. It does not establish dry ground.</p><p>Reference mask '+esc(p.referenceVintage)+' '+esc(p.referenceVersion)+'. Used in these state counts: no. Ensemble product version: '+esc(p.ensembleProductVersion)+'.</p><p>Overlap conflicts, exclusion '+n(p.overlapExclusion)+', flood '+n(p.overlapFlood)+'. Water-layer overlap was not recorded.</p><p>Nominal 20 m cell area for the excluded-among-unflooded count: '+esc(p.nominalKm2)+' km2. Not a surveyed area.</p><h3>Slices</h3><ul>'+slices+'</ul><h3>Four tags</h3><div class="stack">'+tags+'</div><h3>Limits</h3><ul>'+caveats+'</ul><p><button id="bekiJson" type="button">Archival JSON</button> <button id="bekiCsv" type="button">Archival CSV</button></p>'
 }
+function unavailableBeki(b){
+ const tags=Object.entries(b.tags||{}).map(([k,v])=>'<div><h3>'+esc(k)+'</h3><p>'+esc(v)+'</p></div>').join('')
+ const detail=(b.blockers&&b.blockers[0]&&b.blockers[0].detail)||''
+ return '<p><strong>Archival counts unavailable</strong> · scientific clearance not granted</p><p>'+esc(b.notice)+'</p><p>Reason: '+esc(b.reason)+'.</p><p>'+esc(detail)+'</p><h3>Four tags</h3><div class="stack">'+tags+'</div><p>A missing adapter is not a dry reading and is not a flood measurement.</p>'
+}
 function paintBeki(id,keepFocus){
  const b=atlas.beki
+ if(b.status==='unavailable'){
+  $('title').textContent='Beki archival counts'
+  $('body').innerHTML=unavailableBeki(b)
+  return
+ }
  const p=b.passes.find(q=>q.id===id)||b.passes.find(q=>q.id===b.focus)
  const live=bekiPassHtml(p)
  if($('bekiPass')&&$('bekiLive')){

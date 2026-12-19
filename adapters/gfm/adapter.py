@@ -3,7 +3,9 @@
 Reads tables already on disk. Never opens a remote asset and never turns a
 missing code into zero.
 """
-from cases.beki.case import CaseError, verify
+from pathlib import Path
+
+from cases.beki.case import ROOT, CaseError, verify
 
 
 def open_case():
@@ -90,6 +92,39 @@ def compose_tuples(slices):
         "winner": winner["item"],
         "values": [winner["e"], winner["f"], winner["w"]],
     }
+
+
+class Adapter:
+    """Registry protocol over the reviewed GFM tables. Clearance stays false."""
+
+    def open(self, config):
+        if not isinstance(config, dict):
+            raise CaseError("adapter config must be an object")
+        root = config.get("artifact_root")
+        if isinstance(root, str):
+            token = root.strip().lower()
+            if token.startswith("http://") or token.startswith("https://"):
+                raise CaseError("remote artifact root")
+            if Path(root).resolve() != ROOT.resolve():
+                raise CaseError("artifact root mismatch")
+        elif root is not None:
+            raise CaseError("artifact root missing")
+        return open_case()
+
+    def records(self, report):
+        from pipeline.observations.beki import records as archival_records
+        return archival_records(report)
+
+    def read_anchors(self, layer_id, report):
+        """Uncleared cell grids are not anchors. A missing grid is not zero."""
+        del layer_id
+        # Checked so a changed grid cannot silently become a set of cells.
+        grid_status(report)
+        return {"status": "unavailable", "reason": "cell_grid_not_cleared"}
+
+    def public_view(self, report):
+        from pipeline.observations.beki import public_counts
+        return public_counts(report)
 
 
 def read_batches(report=None):

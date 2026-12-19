@@ -18,6 +18,22 @@ _SUPPORTED = "Local manifest inspection only. No measurement was taken."
 _ACCEPTED = {"public", "derived-counts"}
 
 
+def _interrupt(exc):
+    """Let a person stop discovery. Every other failure stays inside one adapter."""
+    if isinstance(exc, KeyboardInterrupt):
+        raise exc
+
+
+def _grants_clearance(payload):
+    """True when a report or browser view claims scientific clearance.
+
+    Both spellings are a self-clearance. Clearance is an external decision.
+    """
+    if not isinstance(payload, dict):
+        return False
+    return payload.get("scientific_clearance") is True or payload.get("scientificClearance") is True
+
+
 class Registry:
     def __init__(self):
         self.modules = {}
@@ -119,7 +135,8 @@ class Registry:
                 continue
             try:
                 self._activate(item, config)
-            except Exception as exc:
+            except BaseException as exc:
+                _interrupt(exc)
                 self._rollback_layers(item.get("added") or ())
                 self._quarantine(item, "import_error", detail=type(exc).__name__)
 
@@ -141,15 +158,21 @@ class Registry:
             return
         try:
             report = impl.open(dict(config))
-        except Exception as exc:
+        except BaseException as exc:
+            _interrupt(exc)
             self._quarantine(item, "open_failed", detail=type(exc).__name__)
             return
-        if not isinstance(report, dict) or report.get("scientific_clearance") is not False:
+        if (
+            not isinstance(report, dict)
+            or report.get("scientific_clearance") is not False
+            or _grants_clearance(report)
+        ):
             self._quarantine(item, "open_failed", detail="scientific_clearance")
             return
         try:
             batch = list(impl.records(report))
-        except Exception as exc:
+        except BaseException as exc:
+            _interrupt(exc)
             self._quarantine(item, "invalid_records", detail=type(exc).__name__)
             return
         layers = [row for row in batch if isinstance(row, dict) and row.get("type") == "Layer"]
@@ -159,8 +182,11 @@ class Registry:
             return
         try:
             view = impl.public_view(report)
+            if _grants_clearance(view):
+                raise ValueError("scientificClearance")
             assert_public(view)
-        except Exception as exc:
+        except BaseException as exc:
+            _interrupt(exc)
             self._quarantine(item, "public_view", layers=layer_ids, detail=type(exc).__name__)
             return
         added = []
@@ -169,7 +195,8 @@ class Registry:
             for record in layers:
                 self.install(record, _reader(impl, record["id"], report))
                 added.append(record["id"])
-        except Exception as exc:
+        except BaseException as exc:
+            _interrupt(exc)
             self._rollback_layers(added)
             known = str(exc) if str(exc) in {"restricted", "invalid_or_duplicate", "missing_dependency"} else "invalid_records"
             self._quarantine(item, known, layers=layer_ids, detail=str(exc))
@@ -286,8 +313,9 @@ def _load_module(directory, path):
     sys.modules[qualified] = module
     try:
         spec.loader.exec_module(module)
-    except Exception as exc:
+    except BaseException as exc:
         _restore_module(qualified, previous)
+        _interrupt(exc)
         return None, "import_error", exc
     _restore_module(qualified, previous)
     return module, None, None
