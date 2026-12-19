@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TerraLacuna · Local adapter walkthrough</title>
+<link rel="stylesheet" href="../shell/tokens.css"><link rel="stylesheet" href="../atlas.css">
+<body>
+<a class="skip" href="#draft">Skip to local draft</a>
+<main class="guide walk">
+<h1>Local adapter walkthrough</h1>
+<p class="note">This page is desk-only. It documents how to add or drop a local adapter and regenerate <code>apps/web/data.js</code>. It does not fetch a remote catalog, open live intake, or grant scientific clearance.</p>
+<p>Contains modified Copernicus Emergency Management Service information 2022, 2024 and 2025. No flood advice follows. A missing adapter is not a dry reading and is not a flood measurement.</p>
+
+<h2>What the observatory reads</h2>
+<p>The publisher runs <code>Registry.discover("adapters/")</code> and writes <code>atlas.catalog</code> plus <code>atlas.adapters</code> into <code>apps/web/data.js</code>. The browser reads that file. It does not import adapter code and it does not open a network socket.</p>
+<p>The synthetic paired maps are generated in the publisher. They are teaching cells. They are not an adapter output. Archival Beki counts stay a separate public view.</p>
+
+<h2>Add a local adapter</h2>
+<ol>
+<li>Create <code>adapters/&lt;name&gt;/manifest.json</code> with <code>id</code> equal to the directory name, <code>version</code> <code>1.0.0</code>, <code>kind</code> <code>adapter</code>, <code>contract</code> <code>1.0.0</code>, <code>capabilities</code> as a list of strings, <code>needs</code> as a list of adapter ids, and <code>access</code> <code>public</code>, <code>derived-counts</code>, or <code>disabled</code>.</li>
+<li>Add <code>adapters/&lt;name&gt;/adapter.py</code> with <code>open</code>, <code>records</code>, <code>read_anchors</code>, and <code>public_view</code>. <code>open</code> must return <code>scientific_clearance: false</code>. The public view must keep <code>scientificClearance: false</code>.</li>
+<li>Keep artifacts local. A remote artifact root is refused. Discovery reads reviewed local directories only.</li>
+<li>From the repository root, regenerate the bundle: <code>.venv/bin/python -m pipeline.publish.demo</code>.</li>
+<li>Open <code>apps/web/index.html</code>. The new adapter appears as a catalog tab if discovery kept it active.</li>
+</ol>
+<p>Survey and transport directories without a manifest stay guides. They are skipped. They are not errors.</p>
+
+<h2>Drop or disable a local adapter</h2>
+<ol>
+<li>Remove <code>adapters/&lt;name&gt;/</code>, or set that manifest <code>access</code> to <code>disabled</code>.</li>
+<li>Regenerate <code>apps/web/data.js</code> with the same publisher command.</li>
+<li>The dropped adapter leaves the active catalog. A disabled adapter also leaves a provenance gap. Other adapters, the synthetic maps, exports, and the A4 print proof stay readable.</li>
+<li>If GFM is missing, Beki counts show an unavailable notice. If GFM is quarantined, the same panel stays unavailable and the catalog lists the gap.</li>
+</ol>
+<p>Restore the directory or the previous access value, regenerate, and the archival view returns. Clearance stays false.</p>
+
+<h2>Fictional local draft</h2>
+<p>The review service is disabled. This form keeps a draft in the page only. Nothing is uploaded. A shared device does not keep the draft after reload. Consent is off until you choose it. There is no default public checkbox.</p>
+<form id="draft" tabindex="-1">
+<label>Target revision<input id="target" value="atlas 1.0.0" readonly></label>
+<label>Kind
+<select id="kind">
+<option value="annotation">Annotation</option>
+<option value="blind-spot">Blind spot</option>
+<option value="question">Alternative question</option>
+<option value="observation">Proposed observation</option>
+</select></label>
+<fieldset>
+<legend>Epistemic tag</legend>
+<label><input type="radio" name="tag" value="Data"> Data</label>
+<label><input type="radio" name="tag" value="Interpretation" checked> Interpretation</label>
+<label><input type="radio" name="tag" value="Situated knowledge"> Situated knowledge</label>
+<label><input type="radio" name="tag" value="Speculation"> Speculation</label>
+</fieldset>
+<label>Draft text<textarea id="text" maxlength="400">Fictional note: the catalog tab is a local reading of published metadata.</textarea></label>
+<label>Location precision
+<select id="precision">
+<option value="bundle">Bundle only</option>
+<option value="case">Case label</option>
+</select></label>
+<label><input id="consent" type="checkbox"> I understand this draft stays on this page and is not submitted</label>
+<p id="consentState" aria-live="polite">Consent is not given. The draft is private to this page.</p>
+<p>
+<button type="button" id="preview">Preview draft</button>
+<button type="button" id="withdraw">Withdraw draft</button>
+<button type="button" id="appeal" disabled>Appeal</button>
+</p>
+</form>
+<div id="previewOut" hidden aria-live="polite"></div>
+<p>Situated knowledge and speculation stay labelled as not collected on the published atlas. A local draft does not become a measurement.</p>
+<p><a href="../index.html">Observatory</a> · <a href="../guide.html">Text guide</a></p>
+</main>
+<script src="walkthrough.js"></script>
+</body></html>

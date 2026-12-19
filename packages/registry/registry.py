@@ -24,14 +24,36 @@ def _interrupt(exc):
         raise exc
 
 
+def _is_clearance_key(key):
+    """Match clearance fields after case-folding and dropping separators."""
+    if not isinstance(key, str):
+        return False
+    compact = "".join(ch for ch in key.lower() if ch.isalnum())
+    return compact == "scientificclearance"
+
+
+def _clearance_values(payload):
+    """Yield every clearance field, including nested report and view objects."""
+    if isinstance(payload, dict):
+        for key, value in payload.items():
+            if _is_clearance_key(key):
+                yield value
+            yield from _clearance_values(value)
+    elif isinstance(payload, (list, tuple)):
+        for item in payload:
+            yield from _clearance_values(item)
+
+
 def _grants_clearance(payload):
     """True when a report or browser view claims scientific clearance.
 
     Both spellings are a self-clearance. Clearance is an external decision.
+    Only the boolean False is accepted. A present camelCase or snake_case
+    field that is "true", 1, 0, None, or any nested non-False value is a claim.
     """
     if not isinstance(payload, dict):
         return False
-    return payload.get("scientific_clearance") is True or payload.get("scientificClearance") is True
+    return any(value is not False for value in _clearance_values(payload))
 
 
 class Registry:
@@ -182,6 +204,8 @@ class Registry:
             return
         try:
             view = impl.public_view(report)
+            if not isinstance(view, dict):
+                raise ValueError("public_view")
             if _grants_clearance(view):
                 raise ValueError("scientificClearance")
             assert_public(view)

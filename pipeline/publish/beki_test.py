@@ -20,6 +20,9 @@ class PublishBeki(unittest.TestCase):
         self.assertEqual(data["adapters"]["fixture-transect"]["cells"], 5)
         self.assertEqual({row["id"] for row in data["catalog"]["active"]}, {"gfm", "fixture-transect"})
         self.assertEqual(data["catalog"]["quarantined"], [])
+        for row in data["catalog"]["active"]:
+            self.assertFalse(row["path"].startswith("/"))
+            self.assertTrue(row["path"].startswith("adapters/"))
         focus = next(row for row in data["beki"]["passes"] if row["id"] == data["beki"]["focus"])
         self.assertEqual(focus["excludedAmongUnflooded"], 9867037)
         self.assertEqual(focus["publishedUnflooded"], 17662801)
