@@ -467,3 +467,75 @@ class Adapter:
             self.assertEqual(reg.quarantined["camel-view"]["detail"], "ValueError")
             self.assertIn("able.grid", reg.modules)
             self.assertIn("keep.grid", reg.modules)
+
+    def test_non_false_clearance_values_are_quarantined(self):
+        def report_source(value):
+            return (
+                "class Adapter:\n"
+                "    def open(self, config):\n"
+                "        return {'scientific_clearance': False, 'scientificClearance': "
+                + repr(value)
+                + ", 'blockers': [], 'digests': {}}\n"
+                "    def records(self, report):\n"
+                "        return []\n"
+                "    def read_anchors(self, layer_id, report):\n"
+                "        return ()\n"
+                "    def public_view(self, report):\n"
+                "        return {'scientificClearance': False}\n"
+            )
+
+        def view_source(value):
+            return (
+                "class Adapter:\n"
+                "    def open(self, config):\n"
+                "        return {'scientific_clearance': False, 'blockers': [], 'digests': {}}\n"
+                "    def records(self, report):\n"
+                "        return []\n"
+                "    def read_anchors(self, layer_id, report):\n"
+                "        return ()\n"
+                "    def public_view(self, report):\n"
+                "        return {'scientificClearance': "
+                + repr(value)
+                + "}\n"
+            )
+
+        nested_report = '''
+class Adapter:
+    def open(self, config):
+        return {"scientific_clearance": False, "nested": {"scientificClearance": "true"}, "blockers": [], "digests": {}}
+    def records(self, report):
+        return []
+    def read_anchors(self, layer_id, report):
+        return ()
+    def public_view(self, report):
+        return {"scientificClearance": False}
+'''
+        nested_view = '''
+class Adapter:
+    def open(self, config):
+        return {"scientific_clearance": False, "blockers": [], "digests": {}}
+    def records(self, report):
+        return []
+    def read_anchors(self, layer_id, report):
+        return ()
+    def public_view(self, report):
+        return {"scientificClearance": False, "inner": {"scientificClearance": 1}}
+'''
+        with TemporaryDirectory() as tmp:
+            add(tmp, "keep", records=[layer_record("keep.grid")])
+            for index, value in enumerate(("true", 1, 0, None)):
+                add(tmp, f"report-{index}", report_source(value))
+                add(tmp, f"view-{index}", view_source(value))
+            add(tmp, "nested-report", nested_report)
+            add(tmp, "nested-view", nested_view)
+            add(tmp, "honest", records=[layer_record("honest.grid")])
+            reg = Registry.discover(tmp)
+            self.assertEqual(set(reg.active_adapters()), {"keep", "honest"})
+            for index in range(4):
+                self.assertEqual(reg.quarantined[f"report-{index}"]["reason"], "open_failed")
+                self.assertEqual(reg.quarantined[f"report-{index}"]["detail"], "scientific_clearance")
+                self.assertEqual(reg.quarantined[f"view-{index}"]["reason"], "public_view")
+            self.assertEqual(reg.quarantined["nested-report"]["reason"], "open_failed")
+            self.assertEqual(reg.quarantined["nested-view"]["reason"], "public_view")
+            self.assertIs(reg.active_adapters()["honest"]["report"]["scientific_clearance"], False)
+            self.assertIs(reg.active_adapters()["keep"]["view"]["scientificClearance"], False)

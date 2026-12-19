@@ -60,6 +60,28 @@ def _gfm_reason(found):
             return 'quarantined'
     return 'adapter_missing'
 
+def _public_adapter_path(path, ident):
+    """Keep catalog paths relative. An absolute discovery root must not leak."""
+    name=ident if isinstance(ident,str) and ident else 'adapter'
+    text=str(path or '').replace('\\','/').rstrip('/')
+    if not text:
+        return 'adapters/'+name
+    candidate=Path(text)
+    if candidate.is_absolute():
+        try:
+            relative=candidate.resolve().relative_to(Path.cwd().resolve()).as_posix()
+        except ValueError:
+            return 'adapters/'+name
+        if relative.startswith('..'):
+            return 'adapters/'+name
+        return relative
+    return text.lstrip('./')
+
+def _public_gap(gap, path, ident):
+    record=dict(gap)
+    record['where']=_public_adapter_path(record.get('where') or path, ident)
+    return record
+
 def _catalog(found):
     """Active public views plus active and quarantined catalog metadata."""
     active=found.active_adapters()
@@ -79,19 +101,21 @@ def _catalog(found):
             'access':manifest['access'],
             'capabilities':list(manifest['capabilities']),
             'needs':list(manifest['needs']),
-            'path':entry['path'],
+            'path':_public_adapter_path(entry['path'], ident),
             'status':'active',
         })
     quarantined=[]
     for key in sorted(found.quarantined):
         entry=found.quarantined[key]
+        ident=entry.get('id') or key
+        path=_public_adapter_path(entry['path'], ident)
         quarantined.append({
-            'id':entry.get('id') or key,
+            'id':ident,
             'key':key,
             'reason':entry['reason'],
-            'path':entry['path'],
+            'path':path,
             'status':'unavailable',
-            'gap':entry['gap'],
+            'gap':_public_gap(entry['gap'], entry['path'], ident),
         })
     if 'gfm' in active:
         beki=active['gfm']['view']

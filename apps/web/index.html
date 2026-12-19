@@ -5,11 +5,19 @@
 <body>
 <a class="skip" href="#inspect">Skip to evidence</a>
 <header><strong><i></i>TerraLacuna</strong><nav aria-label="Utilities">
-<button id="method">Methods</button><button id="beki" type="button">Beki counts</button><button id="mode">Dark</button><button id="solid" aria-pressed="false">Opaque</button><button id="export">Export</button></nav></header>
+<button id="method">Methods</button><button id="catalogBtn" type="button">Catalog</button><button id="beki" type="button">Beki counts</button><button id="mode">Dark</button><button id="solid" aria-pressed="false">Opaque</button><button id="export">Export</button></nav></header>
 <main>
 <div class="intro"><div><h1>Observation-state viewer for satellite data · Case 01: Beki Basin</h1>
 <p>Beki-area rectangle, not a basin boundary. This grid is synthetic.</p>
-<p>Archival Beki counts are separate. Open Beki counts. They are not drawn on these cells.</p></div><strong class="badge">Synthetic example · No field validation</strong></div>
+<p>Archival Beki counts are separate. Open Beki counts. They are not drawn on these cells.</p>
+<p>Discovered adapters are listed from the published catalog. A missing adapter is not a dry reading.</p></div><strong class="badge">Synthetic example · No field validation</strong></div>
+<section id="catalog" aria-labelledby="catalogTitle">
+<h2 id="catalogTitle">Adapter catalog</h2>
+<p id="catalogLead">Active adapters come from the published catalog. Switching a tab changes the adapter view only. The paired maps stay the synthetic teaching grid.</p>
+<div id="adapterTabs" role="tablist" aria-label="Active adapters"></div>
+<div id="adapterView" role="tabpanel" tabindex="-1" aria-live="polite"></div>
+<div id="quarantine" hidden></div>
+</section>
 <div id="failure" role="alert">Loading synthetic observations… If unavailable, <a href="index.html">retry</a> or read the <a href="guide.html">text guide</a>.</div>
 <section id="workspace" hidden>
 <aside><h2>Field controls</h2><button id="tools" aria-expanded="false">Layers &amp; links</button>
@@ -36,7 +44,7 @@
 <div id="evidence" aria-live="polite"></div>
 <button id="gaps">Next gap →</button><button id="records">Records</button></article>
 </section>
-<footer>Synthetic grid v1.0.0 · MIT · Archival Beki counts are separate · No flood advice · <a href="guide.html">Text guide</a> · v0.1</footer>
+<footer>Synthetic grid v1.0.0 · MIT · Archival Beki counts are separate · No flood advice · <a href="guide.html">Text guide</a> · <a href="contributions/">Local adapter walkthrough</a> · v0.1</footer>
 </main>
 <dialog aria-labelledby="title"><form method="dialog"><h2 id="title"></h2><button>Close</button></form><div id="body"></div></dialog>
 <script src="data.js"></script><script src="atlas.js"></script></body></html>
